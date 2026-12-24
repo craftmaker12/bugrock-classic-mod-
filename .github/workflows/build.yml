@@ -34,7 +34,7 @@ jobs:
 
       - name: Build Fabric mod JAR
         working-directory: mod_workspace
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon --no-parallel
 
       - name: Upload built mod JAR
         uses: actions/upload-artifact@v4
