@@ -1,0 +1,45 @@
+name: Build Bugrock & Classic Experience
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Unzip mod archive
+        run: |
+          rm -rf mod_workspace
+          mkdir -p mod_workspace
+          unzip -o mod.zip -d mod_workspace
+
+      - name: Build Fabric mod JAR
+        working-directory: mod_workspace
+        run: gradle build --no-daemon
+
+      - name: Upload built mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: bugrockclassic-1.20.1
+          path: |
+            mod_workspace/build/libs/*.jar
+            !mod_workspace/build/libs/*-sources.jar
